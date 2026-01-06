@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Seismic PFP Generator Pro</title>
@@ -55,6 +56,10 @@ button {
     position: relative;
     width: 500px;
     height: 700px;
+    min-width: 500px;
+    min-height: 700px;
+    max-width: 500px;
+    max-height: 700px;
 }
 
 /* Ảnh người dùng */
@@ -67,13 +72,14 @@ button {
     z-index: 1;
     cursor: move;
     display: none;
+    pointer-events: auto;
 }
 
 #user-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    pointer-events: none;
+    transform: scale(1);
 }
 
 /* Resizer */
@@ -111,20 +117,31 @@ button {
     font-size: 24px;
     font-weight: bold;
     font-family: 'Courier New', monospace;
-    z-index: 4;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    z-index: 10;
+    pointer-events: auto; /* ⭐ BẮT BUỘC */
 }
 
 /* TOẠ ĐỘ CHUẨN THEO anh1.png */
 #input-name {
     left: 100px;
-    top: 530px;
+    top: 525px;
     width: 200px;
+	
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1.5px;
 }
 
 #input-magnitude {
     left: 200px;
     top: 570px;
     width: 120px;
+	
+	font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
 }
 
 #controls {
@@ -136,6 +153,22 @@ button {
     flex-direction: column;
     align-items: center;
     gap: 8px;
+}
+.upload-btn {
+    padding: 14px 40px;
+    background: #a442f5;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    text-align: center;
+    user-select: none;
+    box-shadow: 0 0 12px rgba(164,66,245,0.6);
+    font-family: 'Orbitron', sans-serif;
+}
+
+.upload-btn:hover {
+    background: #c066ff;
 }
 </style>
 </head>
@@ -159,9 +192,6 @@ button {
 
     <div id="user-image-container">
         <img id="user-image">
-        <div class="resizer tl"></div>
-        <div class="resizer tr"></div>
-        <div class="resizer bl"></div>
         <div class="resizer br"></div>
     </div>
 
@@ -173,7 +203,12 @@ button {
 </div>
 
 <div id="controls">
-    <input type="file" id="upload-pfp" accept="image/*">
+    <input type="file" id="upload-pfp" accept="image/*" hidden>
+
+    <label for="upload-pfp" class="upload-btn">
+        UPLOAD YOUR PFP
+    </label>
+
     <button onclick="downloadImage()">DOWNLOAD PFP</button>
 </div>
 
@@ -216,9 +251,12 @@ upload.onchange = e => {
 let drag=false, resize=false, sx, sy, sw, sh, sl, st, h;
 
 container.onmousedown = e=>{
+    if(e.target.tagName === 'INPUT') return; // ⭐ QUAN TRỌNG
+
     sx=e.clientX; sy=e.clientY;
     sw=container.offsetWidth; sh=container.offsetHeight;
     sl=container.offsetLeft; st=container.offsetTop;
+
     if(e.target.classList.contains('resizer')){
         resize=true; h=e.target;
     } else drag=true;
@@ -242,10 +280,17 @@ window.onmouseup=()=>{drag=false; resize=false};
 
 function downloadImage(){
     document.querySelectorAll('.resizer').forEach(r=>r.style.display='none');
-    html2canvas(document.getElementById('pfp-wrapper'),{scale:2}).then(c=>{
+
+    html2canvas(document.getElementById('pfp-wrapper'), {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+        width: 500,
+        height: 700
+    }).then(c=>{
         const a=document.createElement('a');
         a.download='Seismic_PFP.png';
-        a.href=c.toDataURL();
+        a.href=c.toDataURL('image/png');
         a.click();
         document.querySelectorAll('.resizer').forEach(r=>r.style.display='block');
     });
